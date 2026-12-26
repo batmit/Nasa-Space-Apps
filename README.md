@@ -1,40 +1,54 @@
-# AgroBit
+# AgroBit | Agricultural planning powered by NASA data
 
-**Sistema de apoio ao planejamento de rotação de culturas com dados da NASA e da Embrapa.**
+**Full stack project developed for the NASA Space Apps Challenge.** AgroBit helps people explore planting conditions using NASA climate data, Brazilian agricultural zoning, and technical references. It turns several external data sources into a guided web experience with traceable results and explicit uncertainty.
 
-O AgroBit reúne informações sobre clima, zoneamento agrícola e manejo para ajudar a analisar uma área antes do plantio. A pessoa informa onde fica a propriedade, a cultura desejada e as condições da área; a aplicação apresenta orientações com suas fontes, avisos e pontos que ainda precisam de avaliação técnica.
+## NASA Space Apps Challenge
 
-## Problema e solução
+[NASA Space Apps Challenge](https://www.spaceappschallenge.org/about/) is NASA's annual, two day global hackathon. Participants use free and open data from NASA and its space agency partners to address challenges on Earth and in space. AgroBit was developed for this challenge, applying NASA POWER data to an agricultural planning problem. This repository is a participant project; the hackathon affiliation does not imply NASA endorsement.
 
-Planejar uma rotação de culturas exige considerar clima, solo, irrigação, histórico de uso e condições locais de plantio. Essas informações estão espalhadas por diferentes fontes e nem sempre permitem uma resposta definitiva para uma propriedade.
+## Skills demonstrated
 
-O AgroBit organiza os dados em uma consulta: identifica o município, resume o histórico climático da NASA POWER, consulta as janelas do Zoneamento Agrícola de Risco Climático (ZARC) e reúne referências da Embrapa. Quando faltam dados ou uma integração está indisponível, o resultado mostra a pendência em vez de tratar a informação como validada.
-
-## O que a aplicação faz
-
-1. Permite localizar a área por busca, GPS, coordenadas ou seleção no mapa.
-2. Recebe cultura, solo, pH, irrigação, histórico da área, objetivo e restrições.
-3. Oferece as opções de cultura ZARC do município para seleção explícita, quando a Agritec está configurada.
-4. Apresenta indicadores climáticos, janelas ZARC, orientações de manejo, referências e pendências.
-5. Permite exportar o resultado em JSON.
-
-Com uma chave configurada, o Gemini também pode resumir o contexto e sugerir até três ações associadas às evidências reunidas. Sem essa integração, as orientações gerais continuam disponíveis. O formulário inclui um **modo de demonstração de sensor**, que usa dados hipotéticos e não se conecta a um dispositivo físico.
-
-## Tecnologias e fontes
-
-| Área | Tecnologias e serviços |
+| Skill | Evidence in this project |
 | --- | --- |
-| Backend | Python, FastAPI |
-| Frontend | HTML, CSS e JavaScript, com Tailwind CSS, Leaflet e Lucide |
-| Dados climáticos | NASA POWER |
-| Zoneamento e referências | Agritec/ZARC e RespondeAgro, da Embrapa |
-| Localização e mapas | Nominatim/OpenStreetMap, IBGE e camada de satélite Esri |
-| AI | Gemini Agent SDK |
-| Testes e deploy | pytest, Node.js, Playwright e Vercel |
+| Full stack development | Python/FastAPI API serves a three step HTML, CSS, and vanilla JavaScript interface from the same origin. |
+| API and data integration | Clients connect NASA POWER, Embrapa Agritec/ZARC and RespondeAgro, Nominatim, and IBGE. |
+| Data processing | Daily climate series are validated, cleaned, checked for coverage and units, then summarized into monthly and annual indicators. NASA responses are cached with query metadata. |
+| Backend design | Pydantic request/response models, dependency injection, separate integration and service layers, and documented REST endpoints. |
+| UX and mapping | Location search, GPS, coordinate entry, interactive map selection, guided inputs, result presentation, and JSON export. |
+| Responsible AI integration | Optional Gemini guidance uses a structured evidence context; the application keeps source results available if AI is unavailable. |
+| Quality and delivery | Backend tests with pytest, frontend unit tests with Node.js, browser tests with Playwright, GitHub Actions CI, and Vercel configuration. |
 
-## Executar localmente
+## Problem and approach
 
-Requer Python 3.12. Na raiz do repositório:
+Planning a crop rotation requires climate, soil, irrigation, land use history, and planting windows. AgroBit brings those inputs together: a user selects a location and crop, enters field conditions, and receives climate indicators, zoning windows, management guidance, sources, and items that still require expert review.
+
+The API identifies the municipality, summarizes NASA POWER history, checks Embrapa's Agricultural Climate Risk Zoning (ZARC), and retrieves Embrapa references. Missing data and unavailable integrations appear as warnings or pending checks instead of being presented as confirmed recommendations.
+
+## What the application does
+
+1. Locates an area through search, GPS, coordinates, or map selection.
+2. Collects crop, soil, pH, irrigation, land use history, goals, and constraints.
+3. Offers municipality specific ZARC crop options when Agritec is configured.
+4. Shows climate indicators, ZARC windows, management guidance, references, and pending checks.
+5. Exports the result as JSON.
+
+With an API key, Gemini can summarize the context and suggest up to three actions tied to the collected evidence. General guidance remains available without it. The form also has a **sensor demonstration mode** with hypothetical data; it does not connect to hardware.
+
+## Technology and data sources
+
+| Area | Technologies and services |
+| --- | --- |
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Frontend | HTML, CSS, JavaScript, Tailwind CSS, Leaflet, Lucide |
+| Climate data | NASA POWER |
+| Zoning and references | Embrapa Agritec/ZARC and RespondeAgro |
+| Location and maps | Nominatim/OpenStreetMap, IBGE, Esri satellite layer |
+| Optional AI | Google Gen AI SDK (Gemini) |
+| Testing and deployment | pytest, Node.js, Playwright, GitHub Actions, Vercel |
+
+## Run locally
+
+Requires Python 3.12. From the repository root:
 
 ```bash
 python -m venv .venv
@@ -43,66 +57,66 @@ python -m pip install -r requirements.txt
 python -m uvicorn src.backend.main:app --reload
 ```
 
-No PowerShell, ative o ambiente com `.\.venv\Scripts\Activate.ps1`. Abra a interface em **http://127.0.0.1:8000/** e a documentação interativa da API em **http://127.0.0.1:8000/docs**. O frontend é servido pelo FastAPI; não abra `index.html` diretamente. Tailwind, Leaflet, Lucide, fontes e mapas são carregados de serviços externos e exigem conexão à internet.
+In PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`. Open the app at **http://127.0.0.1:8000/** and interactive API documentation at **http://127.0.0.1:8000/docs**. FastAPI serves the frontend. External styles, map libraries, fonts, and tiles require an internet connection.
 
-### Configuração opcional
+### Optional configuration
 
-Configure as variáveis no ambiente do servidor, sem expor tokens no frontend. O projeto não carrega `.env` automaticamente.
+Set these variables in the server environment. The project does not load `.env` automatically.
 
-| Variável | Finalidade |
+| Variable | Purpose |
 | --- | --- |
-| `EMBRAPA_ACCESS_TOKEN` | Habilita o catálogo de culturas e as janelas ZARC da Agritec. |
-| `EMBRAPA_RESPONDEAGRO_TOKEN` | Token da RespondeAgro; se omitido, usa o token Agritec. |
-| `GEMINI_API_KEY` | Habilita a orientação personalizada por IA. |
-| `GEMINI_MODEL` | Substitui o modelo Gemini padrão. |
-| `NOMINATIM_USER_AGENT` | Identifica a aplicação nas consultas de localização. |
-| `NOMINATIM_BASE_URL` | Substitui o endereço padrão do Nominatim. |
+| `EMBRAPA_ACCESS_TOKEN` | Enables Agritec crop catalog and ZARC windows. |
+| `EMBRAPA_RESPONDEAGRO_TOKEN` | RespondeAgro token; falls back to the Agritec token. |
+| `GEMINI_API_KEY` | Enables AI guidance. |
+| `GEMINI_MODEL` | Overrides the default Gemini model. |
+| `NOMINATIM_USER_AGENT` | Identifies the app in location requests. |
+| `NOMINATIM_BASE_URL` | Overrides the default Nominatim endpoint. |
 
-A NASA POWER não exige token. Sem acesso à Embrapa, a consulta ainda pode apresentar dados climáticos e orientações gerais, mas informa que as janelas ZARC e referências correspondentes não foram verificadas. Reinicie o servidor após mudar as variáveis.
+NASA POWER requires no token. Without Embrapa access, climate data and general guidance can still appear, with unverified ZARC windows and references identified. Restart the server after changing variables.
 
 ## API
 
-A API usa o prefixo `/api/v1` e compartilha a origem com a interface. O contrato completo de entrada e saída está disponível em `/docs`.
+The API uses `/api/v1` and shares an origin with the frontend. Full request and response schemas are available at `/docs`.
 
-| Método | Rota | Função |
+| Method | Route | Purpose |
 | --- | --- | --- |
-| `GET` | `/health` | Verifica se a API responde. |
-| `GET` | `/localizacao/buscar` | Busca uma localidade pelo texto informado. |
-| `GET` | `/localizacao/reversa` | Identifica a localidade de coordenadas. |
-| `POST` | `/culturas/opcoes` | Lista opções ZARC para município, cultura e irrigação. |
-| `POST` | `/recomendar` | Reúne clima, zoneamento e orientações. |
+| `GET` | `/health` | Health check. |
+| `GET` | `/localizacao/buscar` | Search for a location. |
+| `GET` | `/localizacao/reversa` | Resolve coordinates to a location. |
+| `POST` | `/culturas/opcoes` | List ZARC crop options. |
+| `POST` | `/recomendar` | Combine climate, zoning, and guidance. |
 
-O formulário envia localização, cultura, solo, pH, irrigação, histórico, objetivo e restrições. Quando há uma escolha no catálogo ZARC, também envia `id_cultura`. A resposta distingue janelas compatíveis das condicionadas à confirmação do solo e inclui fontes, avisos e pendências. Falhas de uma fonte não apagam os resultados disponíveis das demais.
+The recommendation request includes location, crop, soil, pH, irrigation, history, goal, and constraints. If selected, it also includes the ZARC `id_cultura`. The response separates compatible planting windows from those conditional on soil classification and includes sources, warnings, and pending checks. A failed source does not erase results from other sources.
 
-## Como interpretar o resultado
+## Interpreting the result
 
-- O histórico da NASA POWER cobre os **18 meses completos anteriores à consulta**. A projeção de chuva repete médias mensais desse período; não é uma previsão meteorológica validada.
-- As janelas ZARC são filtradas por município, cultura, modalidade e solo, com risco de 20%. Uma janela compatível não valida todas as condições da propriedade nem afirma que é possível plantar hoje.
-- Textura do solo não é convertida automaticamente em classe de disponibilidade de água (AD1–AD6). Quando a classificação necessária não é conhecida, a janela aparece como condicional.
-- O modo de sensor usa um cenário teórico. A referência visual de 50% para estabelecimento, quando exibida sem uma estimativa da IA, é demonstrativa e não representa probabilidade calculada para a área.
-- As orientações não substituem avaliação agronômica, não validam uma sequência completa de rotação e não garantem produtividade, lucro ou aptidão para plantio. O sistema não calcula doses de corretivos ou fertilizantes.
+- NASA POWER history covers the **18 complete months before the query**. The rainfall projection repeats historical monthly averages; it is not a validated weather forecast.
+- ZARC windows are filtered by municipality, crop, growing method, and soil at 20% risk. A matching window does not validate every field condition or permit planting today.
+- Soil texture is not automatically converted to an available water class (AD1–AD6). If that class is unknown, the window is marked conditional.
+- Sensor mode uses a theoretical scenario. A displayed 50% establishment reference without an AI estimate is illustrative, not a calculated probability.
+- Guidance does not replace agronomic assessment, validate a complete rotation sequence, or guarantee yield, profit, or suitability. The app does not calculate amendment or fertilizer doses.
 
-## Estrutura do projeto
+## Project structure
 
 ```text
 src/
 ├── backend/
-│   ├── integration/   # NASA POWER, Embrapa, Gemini e localização
-│   ├── models/        # contratos de entrada e saída
-│   ├── modules/       # rotas HTTP
-│   ├── services/      # clima, zoneamento, manejo e recomendação
+│   ├── integration/   # NASA POWER, Embrapa, Gemini, location
+│   ├── models/        # request and response contracts
+│   ├── modules/       # HTTP routes
+│   ├── services/      # climate, zoning, management, recommendation
 │   └── tests/
 └── frontend/
-    ├── index.html     # interface em três etapas
-    ├── app.js         # navegação e estado da consulta
-    ├── api.js         # comunicação com o backend
-    ├── results.js     # apresentação dos resultados
+    ├── index.html     # three step interface
+    ├── app.js         # navigation and form state
+    ├── api.js         # backend communication
+    ├── results.js     # result presentation
     └── tests/
 ```
 
-## Testes
+## Tests
 
-Os testes usam fontes simuladas e não consomem chamadas das APIs externas. Para executar a partir da raiz:
+Tests use simulated data sources and do not call external APIs. From the repository root:
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -114,13 +128,13 @@ npx playwright install chromium
 npm test
 ```
 
-Os testes de navegador usam Chromium; os demais testes do frontend usam o runner nativo do Node.js. Recomenda-se Node.js 22 ou superior.
+Browser tests use Chromium; frontend unit tests use Node.js's built in test runner. Node.js 22 or later is recommended.
 
-## Uso de IA generativa no desenvolvimento
+## Generative AI during development
 
-Este projeto foi desenvolvido com o auxílio de ferramentas de IA Generativa (Codex). A tecnologia foi utilizada como copiloto de desenvolvimento ("vibe coding") para acelerar a ideação, estruturação da arquitetura do back-end em Python/FastAPI, construção da interface front-end com TailwindCSS/Vanilla JS e integração com as APIs oficiais da NASA POWER e Embrapa.
+Codex was used as a development copilot for ideation, backend structure, frontend implementation, and integration work.
 
-## Referências
+## References
 
 - [NASA POWER — API de dados diários](https://power.larc.nasa.gov/docs/services/api/temporal/daily/)
 - [Embrapa Agritec v2](https://www.agroapi.cnptia.embrapa.br/store/api-docs/agroapi/Agritec/v2)
